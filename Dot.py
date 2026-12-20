@@ -17,6 +17,7 @@ import datetime as dt
 from zoneinfo import ZoneInfo
 from telethon import TelegramClient, events
 from telethon.sessions import StringSession
+from telethon.tl.functions.account import UpdateStatusRequest
 from google import genai
 from google.genai import types
 
@@ -264,6 +265,15 @@ async def report_loop():
             await send_report()
         await asyncio.sleep(60)
 
+async def offline_loop():
+    # Dot ulanib turganda telefoningizga bildirishnoma kechikmasligi uchun "oflayn" holatni yangilab turadi
+    while True:
+        try:
+            await client(UpdateStatusRequest(offline=True))
+        except Exception:
+            pass
+        await asyncio.sleep(20)
+
 async def main():
     global ME
     await client.start()
@@ -271,6 +281,7 @@ async def main():
     await load_remote()
     print("Dot ishga tushdi")
     asyncio.create_task(report_loop())
+    asyncio.create_task(offline_loop())
     await client.run_until_disconnected()
 
 asyncio.run(main())
